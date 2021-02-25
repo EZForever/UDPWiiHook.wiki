@@ -1,10 +1,13 @@
 UDPWiiHook uses a extended version of Dolphin's UDPWii protocol, which is backward compatible with the original. Here documents both protocols, for a easier future reference.
 
+Consult [cemuhook-protocol][cemuhook-protocol] for DSU/Cemuhook-side protocols.
+
 ### General notes
 
-- The most relible UDPWii doc I could find is [a random post on Dolphin Forums][original_doc], which unfortunately contains errors when compared with actual Dolphin source code. Helpful still, kudos to da_petcu21.
+- The most relible UDPWii doc I could find is [a random post on Dolphin Forums][original_doc], which unfortunately also contains errors when compared with actual Dolphin source code. Helpful still, kudos to da_petcu21.
+- Data types use a C#-like naming convention: `Byte`s are unsigned, `IntNN`/`UIntNN` means signed/unsigned `NN`-bit integer, [`[Flags]`][flags_attribute] marks a bitfield.
 - **Any multi-byte integer in a UDPWii packet is in network byte order**, which is different from most common platforms.
-- **`Float`s are actually 32-bit signed integers** - they are scaled by a factor of `1024 * 1024` and kept only the integral part.
+- **`Float`s are actually 32-bit signed integers (`Int32`s)** - they are scaled by a factor of `1024 * 1024` and kept only the integral part.
 - UDPWiiHook extensions are highlighted with a *italic* font.
 
 ### Data packet
@@ -18,12 +21,10 @@ Exists in every Data packet.
 | Offset | Length | Type | Description
 | - | - | - | -
 | 0 | 1 | Byte | Signature; should be 0xde
-| 1 | 1 | [\[Flags\]][flags_attribute] Byte| [Header flags](#header-flags); mark which data chunks exist in this packet
+| 1 | 1 | \[Flags\] Byte| [Header flags](#header-flags); mark which data chunks exist in this packet
 | 2 | ? | ? | Data chunks
 
 #### Header flags
-
-Flags mark which data chunks exist in this packet.
 
 NOTE: Data chunks are ordered by their bit offset, with no padding bytes in place of a missing chunk.
 
@@ -33,22 +34,24 @@ NOTE: Data chunks are ordered by their bit offset, with no padding bytes in plac
 | 1 | 2 | [Buttons](#buttons-data-chunk)
 | 2 | 4 | [IR](#ir-data-chunk)
 | 3 | 8 | [Nunchuk](#nunchuk-data-chunk)
-| 4 | 16 | [Nunchuk acceleration](#nunchuk-acceleration-data-chunk)
-| 5 | 32 | [*Acceleration timestamp*](#acceleration-timestamp-data-chunk)
+| 4 | 16 | [Nunchuk Acceleration](#nunchuk-acceleration-data-chunk)
+| 5 | 32 | [*Acceleration Timestamp*](#acceleration-timestamp-data-chunk)
 | 6 | 64 | [*Gyroscope*](#gyroscope-data-chunk)
 
 #### Acceleration data chunk
 
+Accelerometer readings are in Gs.
+
 | Offset | Length | Type | Description
 | - | - | - | -
-| 0 | 4 | Int32 | Accelerometer X axis
-| 4 | 4 | Int32 | Accelerometer Y axis
-| 8 | 4 | Int32 | Accelerometer Z axis
+| 0 | 4 | Float | Accelerometer X axis
+| 4 | 4 | Float | Accelerometer Y axis
+| 8 | 4 | Float | Accelerometer Z axis
 | 12 | - | - | Data chunk ends
 
 #### Buttons data chunk
 
-The whole Buttons data chunk is a unsigned 32-bit (`UInt32`, 4 bytes) bitfield. Definitions for each bit are as follows, with 1 for pressed.
+The whole Buttons data chunk is a unsigned 32-bit bitfield (`[Flags] UInt32`, 4 bytes). Definitions for each bit are as follows.
 
 | Bit No. | Value | Description
 | - | - | -
@@ -79,19 +82,49 @@ These coordinates are absloute; meaning that they just tell the current position
 
 #### Nunchuk data chunk
 
-*TODO*
+Unused in most UDPWii apps and UDPWiiHook.
 
-#### Nunchuk acceleration data chunk
+| Offset | Length | Type | Description
+| - | - | - | -
+| 0 | 1 | \[Flags\] Byte | [Nunchuk buttons](#nunchuk-buttons)
+| 1 | 4 | Float | Analog stick X position
+| 5 | 4 | Float | Analog stick Y position
+| 9 | - | - | Data chunk ends
 
-*TODO*
+#### Nunchuk buttons
 
-#### *Acceleration timestamp data chunk*
+| Bit No. | Value | Description
+| - | - | -
+| 0 | 1 | Key C
+| 1 | 2 | Key Z
 
-*TODO*
+#### Nunchuk Acceleration data chunk
+
+Unused in most UDPWii apps and UDPWiiHook.
+
+Accelerometer readings are in Gs.
+
+| Offset | Length | Type | Description
+| - | - | - | -
+| 0 | 4 | Float | Accelerometer X axis
+| 4 | 4 | Float | Accelerometer Y axis
+| 8 | 4 | Float | Accelerometer Z axis
+| 12 | - | - | Data chunk ends
+
+#### *Acceleration Timestamp data chunk*
+
+The whole Acceleration Timestamp data chunk is a unsigned 64-bit integer (`UInt64`, 8 bytes), in nanoseconds.
 
 #### *Gyroscope data chunk*
 
-*TODO*
+Gyroscope readings are in radians per second.
+
+| Offset | Length | Type | Description
+| - | - | - | -
+| 0 | 4 | Float | Gyroscope pitch
+| 4 | 4 | Float | Gyroscope yaw
+| 8 | 4 | Float | Gyroscope roll
+| 12 | - | - | Data chunk ends
 
 ### Broadcast packet
 
@@ -106,7 +139,7 @@ A Broadcast packet is sent periodically for each free Wiimote slot by Dolphin to
 | 6 | 1 | Byte | Length of the display name
 | 7 | ? | Byte[] | The display name; length given above
 
-[original_doc]: https://forums.dolphin-emu.org/Thread-patch-udpwii-use-iphone-as-wiimote-new-nunchuck-and-ir-support
 [cemuhook-protocol]: https://github.com/v1993/cemuhook-protocol
+[original_doc]: https://forums.dolphin-emu.org/Thread-patch-udpwii-use-iphone-as-wiimote-new-nunchuck-and-ir-support
 [flags_attribute]: https://docs.microsoft.com/en-us/dotnet/api/system.flagsattribute
 
