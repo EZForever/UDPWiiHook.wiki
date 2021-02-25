@@ -1,6 +1,6 @@
 Instead of configuring individual mappings manually, you can load the following settings optimized for most UDPWii-capable apps. Last tested on Dolphin 5.0-13603.
 
-Make sure Dolphin is closed, then locate your Dolphin Configs directory. For Windows, it should be `%USERPROFILE%\Documents\Dolphin Emulator\Config`. Make a copy of the files inside it (since next steps involves overwritting settings). Replace certain files' contents with the snipplets below.
+Make sure Dolphin is closed, then locate your Dolphin Configs directory. For Windows, it should be `%USERPROFILE%\Documents\Dolphin Emulator\Config`. Make a copy of the files inside it (since next steps involves overwriting settings). Replace certain files' contents with the snipplets below.
 
 ### `DSUClient.ini` - Enables DSU client feature
 
